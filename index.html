@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Mùa Đông Ấm</title>
+<title>Mùa Đông Ấm – ITC HPU2 | Câu lạc bộ Tin học – Trường ĐHSP Hà Nội 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,500&display=swap">
@@ -35,15 +35,25 @@ button{cursor:pointer}
 .skip:focus{left:8px}
 .wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
-/* header */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(7,22,17,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:20px;min-height:64px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--snow);text-decoration:none;font-family:var(--font-display);font-weight:800;letter-spacing:.06em;font-size:18px;white-space:nowrap}
-.brand svg{flex:none}
+/* header & brand logos */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(7,22,17,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;min-height:68px;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--snow);text-decoration:none;min-width:0}
+.brand-logos{display:flex;align-items:center;gap:6px;flex:none}
+.logo-slot{
+  width:36px;height:36px;border-radius:50%;background:#fff;
+  border:1.5px solid rgba(240,189,79,.65);box-shadow:0 2px 10px rgba(0,0,0,.35);
+  display:grid;place-items:center;overflow:hidden;position:relative;flex:none;
+}
+.logo-slot img{width:100%;height:100%;object-fit:contain;display:block;padding:2px}
+.logo-slot .logo-fallback{font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#9e1c24;line-height:1;text-align:center}
+.brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.brand-title{font-family:var(--font-display);font-weight:800;letter-spacing:.05em;font-size:17px;color:var(--snow);white-space:nowrap}
+.brand-sub{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-top:2px;white-space:nowrap}
 .menu{display:flex;gap:22px;margin-left:auto}
 .menu a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
 .menu a:hover{color:var(--gold)}
-.top-act{display:flex;gap:10px;align-items:center}
+.top-act{display:flex;gap:8px;align-items:center;flex:none}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:600;font-size:15px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform .15s,box-shadow .2s,background .2s}
 .btn:active{transform:scale(.97)}
 .btn-gold{background:linear-gradient(180deg,#f8d578,#e2a93a);color:var(--ink);box-shadow:0 6px 22px rgba(240,189,79,.28)}
@@ -53,22 +63,28 @@ button{cursor:pointer}
 .btn-ghost:hover{background:rgba(247,244,238,.14)}
 .btn-red{background:var(--red);color:#fff}
 .btn-sm{min-height:34px;padding:6px 12px;font-size:13px}
-@media (max-width:820px){.menu{display:none}.top-act{margin-left:auto}}
-@media (max-width:420px){.brand span{font-size:15px}.btn{padding:10px 14px;font-size:14px}}
+@media (max-width:860px){.menu{display:none}.top-act{margin-left:auto}}
+@media (max-width:460px){
+  .logo-slot{width:30px;height:30px}
+  .brand{gap:7px}
+  .brand-title{font-size:14.5px}
+  .brand-sub{font-size:10px;letter-spacing:.1em}
+  .btn{padding:9px 13px;font-size:13.5px;min-height:40px}
+}
 
 /* stage */
-.stage{position:relative;display:grid;grid-template-rows:auto 1fr;height:clamp(600px,calc(100svh - 64px),920px);overflow:hidden;isolation:isolate}
+.stage{position:relative;display:grid;grid-template-rows:auto 1fr;height:clamp(620px,calc(100svh - 68px),920px);overflow:hidden;isolation:isolate}
 .stage::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(180deg,transparent,rgba(7,22,17,.85));pointer-events:none;z-index:1}
-.stage-copy{padding:clamp(18px,4vh,44px) max(16px,env(safe-area-inset-left,0px)) 0;pointer-events:none;position:relative;z-index:2;text-align:center}
-.eyebrow{letter-spacing:.26em;text-transform:uppercase;font-size:11px;color:var(--gold);font-weight:600}
-.stage-copy h1{font-family:var(--font-display);font-weight:800;font-size:clamp(24px,6vw,34px);line-height:1.08;margin:.35em auto 0;text-wrap:balance;max-width:16ch}
-.stage-copy h1 em{font-style:italic;color:var(--gold);font-weight:500}
-.stage-copy p{color:var(--muted);margin:.7em auto 0;max-width:32ch;font-size:14px}
+.stage-copy{padding:clamp(16px,3.5vh,40px) max(16px,env(safe-area-inset-left,0px)) 0;pointer-events:none;position:relative;z-index:2;text-align:center}
+.eyebrow{letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--gold);font-weight:700}
+.stage-copy h1{font-family:var(--font-display);font-weight:800;font-size:clamp(22px,5.4vw,32px);line-height:1.14;margin:.35em auto 0;text-wrap:balance;max-width:22ch;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.stage-copy h1 em{display:block;font-style:italic;color:var(--gold);font-weight:500;font-size:.82em;margin-top:4px}
+.stage-copy p{color:var(--snow);opacity:.9;margin:.7em auto 0;max-width:38ch;font-size:14px;text-shadow:0 1px 12px rgba(0,0,0,.65)}
 @media (min-width:900px){
   .stage{display:block}
-  .stage-copy{position:absolute;left:max(24px,calc((100vw - 1120px)/2));top:clamp(28px,9vh,96px);padding:0;text-align:left;max-width:min(420px,38vw)}
-  .stage-copy h1{font-size:clamp(38px,4.4vw,58px);margin-inline:0;max-width:none}
-  .stage-copy p{margin-inline:0;font-size:16px;max-width:34ch}
+  .stage-copy{position:absolute;left:max(24px,calc((100vw - 1120px)/2));top:clamp(28px,8vh,88px);padding:0;text-align:left;max-width:min(450px,40vw)}
+  .stage-copy h1{font-size:clamp(34px,3.8vw,50px);margin-inline:0;max-width:none}
+  .stage-copy p{margin-inline:0;font-size:16px;max-width:38ch}
 }
 .gl{position:relative;min-height:0}
 @media (min-width:900px){.gl{position:absolute;inset:0}}
@@ -107,7 +123,8 @@ button{cursor:pointer}
 .intro{padding-block:56px 24px}
 .intro h2,.notes h2{font-family:var(--font-display);font-size:clamp(28px,4vw,42px);line-height:1.12;margin:0 0 .4em;text-wrap:balance;font-weight:800}
 .intro h2 em{color:var(--gold);font-weight:500}
-.lead{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.lead{color:var(--muted);max-width:66ch;margin:0 0 28px}
+.lead strong{color:var(--snow);font-weight:600}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;list-style:none;padding:0;margin:0}
 .steps li{display:flex;gap:14px;align-items:flex-start;min-width:0}
 .steps .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--red);font-weight:700;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
@@ -115,7 +132,7 @@ button{cursor:pointer}
 .steps li:nth-child(3) .n{background:var(--pine-hi)}
 .steps h3{margin:0 0 4px;font-size:17px}
 .steps p{margin:0;color:var(--muted);font-size:14.5px}
-.promise{margin-top:28px;padding:14px 18px;border-radius:14px;background:rgba(240,189,79,.09);border:1px solid rgba(240,189,79,.3);font-size:14.5px;max-width:70ch}
+.promise{margin-top:28px;padding:14px 18px;border-radius:14px;background:rgba(240,189,79,.09);border:1px solid rgba(240,189,79,.3);font-size:14.5px;max-width:72ch}
 
 /* notes */
 .notes{padding-block:40px 56px}
@@ -132,13 +149,21 @@ button{cursor:pointer}
 .empty-note{padding:26px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);flex:1}
 
 /* footer */
-.foot{border-top:1px solid var(--line);background:rgba(4,12,9,.6);padding-block:40px max(32px,env(safe-area-inset-bottom,0px))}
-.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
-.foot h4{margin:0 0 8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-.foot p{margin:0;color:var(--muted);font-size:14.5px;overflow-wrap:anywhere;white-space:pre-line}
-.foot .big{font-family:var(--font-display);font-size:22px;font-style:italic;color:var(--snow);line-height:1.35}
-.foot .brand{margin-bottom:10px}
-.foot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.foot{border-top:1px solid var(--line);background:rgba(4,12,9,.72);padding-block:42px max(28px,env(safe-area-inset-bottom,0px))}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px}
+.foot h4{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.foot .big{font-family:var(--font-display);font-size:21px;font-style:italic;color:var(--snow);line-height:1.4;margin:12px 0 0}
+.foot .brand{margin-bottom:8px}
+.foot .logo-slot{width:42px;height:42px}
+.org-box{margin:0;color:var(--snow);font-weight:700;font-size:15px;line-height:1.55;letter-spacing:.02em}
+.org-sub{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(240,189,79,.14);border:1px solid rgba(240,189,79,.32);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em}
+.contact-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:14.5px;color:var(--muted)}
+.contact-list li{line-height:1.45;overflow-wrap:anywhere}
+.contact-list strong{color:var(--snow);font-weight:600}
+.contact-list a{color:var(--gold);text-decoration:none;border-bottom:1px dashed rgba(240,189,79,.45);transition:color .15s,border-color .15s}
+.contact-list a:hover{color:#ffe194;border-bottom-color:#ffe194}
+.foot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.foot-copy{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted);letter-spacing:.02em}
 
 /* overlays */
 .scrim{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(3,10,8,.74);backdrop-filter:blur(6px);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fade .2s}
@@ -161,7 +186,7 @@ blockquote.msg{margin:0;font-family:var(--font-display);font-style:italic;font-s
 .field{margin-top:18px}
 .field>label,.field>.lbl{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
 .field .opt{color:var(--muted);font-weight:400}
-input[type=text],input[type=date],textarea,select{width:100%;background:rgba(3,12,9,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px}
+input[type=text],input[type=url],input[type=date],textarea,select{width:100%;background:rgba(3,12,9,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px}
 textarea{resize:vertical;min-height:96px}
 input::placeholder,textarea::placeholder{color:rgba(174,191,182,.6)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -193,6 +218,10 @@ input::placeholder,textarea::placeholder{color:rgba(174,191,182,.6)}
 .tile span{font-size:12px;color:var(--muted)}
 details.cfg{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 details.cfg summary{cursor:pointer;font-weight:600}
+.logo-upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
+.logo-upload-card{background:rgba(3,12,9,.42);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px}
+.logo-upload-card .logo-slot{width:48px;height:48px}
+.logo-upload-card input[type=file]{font-size:12.5px;max-width:100%}
 .bar-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:14px}
 .bar-tools label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
@@ -211,9 +240,21 @@ tr.gone td{opacity:.45}
 <a class="skip" href="#cay-thong">Đến cây thông</a>
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand" href="#cay-thong" aria-label="Mùa Đông Ấm">
-      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 16.5 6 19.9l1.3-6.7-5-4.7 6.8-.8z" fill="#f0bd4f"/></svg>
-      <span>MÙA ĐÔNG ẤM</span>
+    <a class="brand" href="#cay-thong" aria-label="Mùa Đông Ấm – ITC HPU2">
+      <span class="brand-logos" aria-hidden="true">
+        <span class="logo-slot" title="Trường Đại học Sư phạm Hà Nội 2">
+          <img data-logo="hpu2" src="logo-hpu2.jpg" alt="Logo Trường ĐHSP Hà Nội 2" onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <span class="logo-fallback">HPU2</span>
+        </span>
+        <span class="logo-slot" title="Câu lạc bộ Tin học – ITC">
+          <img data-logo="itc" src="logo-itc.png" alt="Logo Câu lạc bộ Tin học ITC" onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <span class="logo-fallback">ITC</span>
+        </span>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">MÙA ĐÔNG ẤM 2026</span>
+        <span class="brand-sub">ITC – HPU2</span>
+      </span>
     </a>
     <nav class="menu" aria-label="Menu chính">
       <a href="#gioi-thieu">Giới thiệu</a>
@@ -229,13 +270,13 @@ tr.gone td{opacity:.45}
 </header>
 
 <main>
-  <section class="stage" id="cay-thong" aria-label="Cây thông Giáng sinh yêu thương">
+  <section class="stage" id="cay-thong" aria-label="ITC Christmas Tree – Cây thông yêu thương">
     <div class="stage-copy">
-      <div class="eyebrow">Chiến dịch thiện nguyện</div>
-      <h1>Gửi yêu thương – <em>thắp sáng</em> mùa đông</h1>
-      <p>Mỗi quả bóng trên cây là một khoản đóng góp và một lời nhắn. Chạm vào quả bóng để đọc.</p>
+      <div class="eyebrow">ITC – HPU2 · Chiến dịch thiện nguyện</div>
+      <h1>ITC CHRISTMAS TREE<em>Cây thông yêu thương</em></h1>
+      <p>Mỗi đóng góp của bạn là một ánh sáng nhỏ, cùng nhau tạo nên mùa đông ấm áp. Chạm vào quả bóng để đọc lời nhắn.</p>
     </div>
-    <div class="gl" id="gl" role="img" aria-label="Cây thông Noel 3D với các quả bóng yêu thương. Kéo để xoay, chạm vào quả bóng để đọc lời nhắn."></div>
+    <div class="gl" id="gl" role="img" aria-label="ITC Christmas Tree 3D với các quả bóng yêu thương. Kéo để xoay, chạm vào quả bóng để đọc lời nhắn."></div>
     <div class="zoom" aria-label="Thu phóng">
       <button type="button" id="zin" aria-label="Phóng to">+</button>
       <button type="button" id="zout" aria-label="Thu nhỏ">−</button>
@@ -244,7 +285,7 @@ tr.gone td{opacity:.45}
       <button class="btn btn-gold" type="button" id="addBtn2">Gửi quả bóng lên cây</button>
       <div class="hint">Kéo để xoay cây · Chạm vào quả bóng để đọc lời nhắn</div>
     </div>
-    <div class="loading" id="loading" role="status"><span class="spin" id="spin"></span><span id="loadingText">Đang thắp đèn cho cây thông…</span></div>
+    <div class="loading" id="loading" role="status"><span class="spin" id="spin"></span><span id="loadingText">Đang thắp đèn cho cây thông ITC…</span></div>
   </section>
 
   <section class="stats" id="thong-ke" aria-label="Thống kê chiến dịch">
@@ -267,13 +308,13 @@ tr.gone td{opacity:.45}
   <section class="intro" id="gioi-thieu">
     <div class="wrap">
       <h2>Mỗi quả bóng là một <em>tấm lòng</em></h2>
-      <p class="lead">Mùa Đông Ấm gây quỹ bằng các sản phẩm thiện nguyện. Mỗi lượt mua hàng hoặc đóng góp được treo lên cây thông này như một quả bóng, mang theo số tiền và lời nhắn của người gửi.</p>
+      <p class="lead"><strong> Chiến Dịch Mùa Đông Ấm</strong> là chiến dịch thiện nguyện thường niên do <strong>Đoàn Thanh niên - Hội Sinh viên Trường Đại học Sư phạm Hà Nội 2</strong> tổ chức. Mỗi lượt ủng hộ được treo lên cây thông như một quả bóng yêu thương, mang theo sự sẻ chia và lời chúc ấm áp của bạn.</p>
       <ol class="steps">
-        <li><span class="n">1</span><div><h3>Đóng góp</h3><p>Mua sản phẩm gây quỹ hoặc gửi một khoản đóng góp theo cách ban tổ chức hướng dẫn.</p></div></li>
-        <li><span class="n">2</span><div><h3>Viết lời nhắn</h3><p>Chọn màu quả bóng, để lại vài dòng yêu thương hoặc gửi ẩn danh.</p></div></li>
-        <li><span class="n">3</span><div><h3>Thắp sáng cây</h3><p>Quả bóng bay lên cây ngay. Cây càng đông bóng, mùa đông càng ấm.</p></div></li>
+        <li><span class="n">1</span><div><h3>Đóng góp</h3><p>Ủng hộ chiến dịch hoặc mua sản phẩm gây quỹ theo hướng dẫn của Ban tổ chức ITC – HPU2.</p></div></li>
+        <li><span class="n">2</span><div><h3>Viết lời nhắn</h3><p>Chọn màu quả bóng, gửi gắm những dòng yêu thương hoặc chọn chế độ ẩn danh.</p></div></li>
+        <li><span class="n">3</span><div><h3>Thắp sáng cây</h3><p>Quả bóng bay lên cây ngay lập tức. Cây càng rực rỡ, mùa đông càng thêm ấm áp.</p></div></li>
       </ol>
-      <p class="promise">Quả bóng xuất hiện trên cây ngay khi gửi, nhưng số tiền chỉ được cộng vào quỹ sau khi ban tổ chức xác nhận đã nhận được. Quả bóng chưa xác nhận được đánh dấu “đang chờ xác nhận”.</p>
+      <p class="promise">Quả bóng xuất hiện trên cây ngay khi gửi, nhưng số tiền chỉ được cộng vào quỹ sau khi Ban tổ chức ITC – HPU2 xác nhận đã nhận được. Quả bóng chưa xác nhận được đánh dấu “đang chờ xác nhận”.</p>
     </div>
   </section>
 
@@ -289,24 +330,52 @@ tr.gone td{opacity:.45}
 </main>
 
 <footer class="foot" id="lien-he">
-  <div class="wrap foot-grid">
-    <div>
-      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 16.5 6 19.9l1.3-6.7-5-4.7 6.8-.8z" fill="#f0bd4f"/></svg><span>MÙA ĐÔNG ẤM</span></div>
-      <p class="big">Mỗi quả bóng là một yêu thương – Mỗi đóng góp là một hy vọng.</p>
-    </div>
-    <div><h4>Đơn vị tổ chức</h4><p id="fOrg">Ban tổ chức chiến dịch Mùa Đông Ấm</p></div>
-    <div>
-      <h4>Liên hệ</h4>
-      <p id="fContact">Thông tin liên hệ sẽ được ban tổ chức cập nhật.</p>
-      <div class="foot-actions">
-        <button class="btn btn-ghost btn-sm" id="adminBtn2" type="button" hidden>Quản trị chiến dịch</button>
-        <button class="btn btn-ghost btn-sm" id="adminLoginBtn" type="button">Đăng nhập BTC</button>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">
+          <span class="brand-logos" aria-hidden="true">
+            <span class="logo-slot" title="Trường Đại học Sư phạm Hà Nội 2">
+              <img data-logo="hpu2" src="logo-hpu2.jpg" alt="Logo Trường ĐHSP Hà Nội 2" onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <span class="logo-fallback">HPU2</span>
+            </span>
+            <span class="logo-slot" title="Câu lạc bộ Tin học – ITC">
+              <img data-logo="itc" src="logo-itc.png" alt="Logo Câu lạc bộ Tin học ITC" onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <span class="logo-fallback">ITC</span>
+            </span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">MÙA ĐÔNG ẤM</span>
+            <span class="brand-sub">ITC – HPU2</span>
+          </span>
+        </div>
+        <p class="big">“Mỗi quả bóng là một tấm lòng – Cùng ITC thắp sáng mùa đông yêu thương.”</p>
+      </div>
+
+      <div>
+        <h4>Đơn vị tổ chức</h4>
+        <p class="org-box">CÂU LẠC BỘ TIN HỌC<br>TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI 2</p>
+        <span class="org-sub">ITC – HPU2</span>
+      </div>
+
+      <div>
+        <h4>Thông tin liên hệ</h4>
+        <ul class="contact-list">
+          <li><strong>Email:</strong> <a href="mailto:clbtinhoc@hpu2.edu.vn">clbtinhoc@hpu2.edu.vn</a></li>
+          <li><strong>Hotline:</strong> <a href="tel:0968618523">0968618523</a></li>
+          <li><strong>Phụ trách:</strong> Đỗ Thị Vân Anh – Chủ nhiệm CLB Tin học</li>
+          <li><strong>Fanpage:</strong> <span id="fFanpage">Câu lạc bộ Tin học HPU2</span></li>
+        </ul>
+        <div class="foot-actions">
+          <button class="btn btn-ghost btn-sm" id="adminBtn2" type="button" hidden>Quản trị chiến dịch</button>
+          <button class="btn btn-ghost btn-sm" id="adminLoginBtn" type="button">Đăng nhập BTC</button>
+        </div>
       </div>
     </div>
+    <div class="foot-copy">© 2026 CÂU LẠC BỘ TIN HỌC – TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI 2. All rights reserved.</div>
   </div>
 </footer>
 
-<!-- Thư viện đồ họa 3D và Firebase -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -314,23 +383,29 @@ tr.gone td{opacity:.45}
 
 <script>
 /* =====================================================================
-   1. CẤU HÌNH FIREBASE (Dán mã từ Firebase Console của bạn vào đây)
+   1. CẤU HÌNH FIREBASE (Dự án itc-mua-dong-am-2026)
    ===================================================================== */
 var FIREBASE_CONFIG = {
-  apiKey: "DAN_API_KEY_CUA_BAN_VAO_DAY",
-  authDomain: "ten-du-an.firebaseapp.com",
-  projectId: "ten-du-an",
-  storageBucket: "ten-du-an.firebasestorage.app",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000"
+  apiKey: "AIzaSyC7OAw8gTWgN5JuqdEndR4YKpMOnbGDC6o",
+  authDomain: "itc-mua-dong-am-2026.firebaseapp.com",
+  projectId: "itc-mua-dong-am-2026",
+  storageBucket: "itc-mua-dong-am-2026.firebasestorage.app",
+  messagingSenderId: "22155403863",
+  appId: "1:22155403863:web:012837a8922caac98f3912",
+  measurementId: "G-0CDDVW4MFV"
 };
 
 /* =====================================================================
-   2. DANH SÁCH EMAIL BAN TỔ CHỨC (Được phép vào mục Quản trị)
+   2. DANH SÁCH EMAIL BAN TỔ CHỨC (Thay bằng Gmail quản trị của bạn)
    ===================================================================== */
 var ADMIN_EMAILS = [
-  "email-cua-ban@gmail.com"
+  "clbtinhoc@hpu2.edu.vn"
 ];
+
+/* =====================================================================
+   3. URL FANPAGE CHÍNH THỨC (Chỉ điền link Facebook thật nếu có, nếu không để trống "")
+   ===================================================================== */
+var DEFAULT_FANPAGE_URL = "https://web.facebook.com/caulacbotinhochpu2";
 
 (function(){
 'use strict';
@@ -343,6 +418,7 @@ var COLORS = {
 };
 var COLOR_KEYS = Object.keys(COLORS);
 function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
 function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
 function frac(x){return x-Math.floor(x)}
 function h(tag,a){
@@ -366,6 +442,17 @@ function cleanStr(v,n,keepNl){
   if(keepNl) v=v.replace(/\n{3,}/g,'\n\n');
   return v.trim().slice(0,n);
 }
+function cleanSafeUrl(u){
+  if(typeof u!=='string') return '';
+  u=u.trim();
+  if(/^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com)\/[A-Za-z0-9._\-/?=&%#]+$/i.test(u)) return u.slice(0,300);
+  return '';
+}
+function cleanDataImg(s){
+  if(typeof s!=='string') return '';
+  if(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,180000}$/.test(s)) return s;
+  return '';
+}
 function money(n){return new Intl.NumberFormat('vi-VN').format(n)}
 function when(ms){ if(!ms) return ''; try{return new Date(ms).toLocaleString('vi-VN',{dateStyle:'medium',timeStyle:'short'});}catch(e){return ''} }
 function newId(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -377,6 +464,29 @@ function isAdminEmail(email){
   if(!email) return false;
   var em=email.trim().toLowerCase();
   return ADMIN_EMAILS.some(function(x){return String(x).trim().toLowerCase()===em});
+}
+function resizeLogoFile(file){
+  return new Promise(function(resolve,reject){
+    if(!file||!file.type||file.type.indexOf('image/')!==0) return reject(new Error('invalid_type'));
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var size=160,c=document.createElement('canvas');
+        c.width=size;c.height=size;
+        var ctx=c.getContext('2d');
+        ctx.clearRect(0,0,size,size);
+        var scale=Math.min(size/img.width,size/img.height);
+        var w=img.width*scale,hh=img.height*scale;
+        ctx.drawImage(img,(size-w)/2,(size-hh)/2,w,hh);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.onerror=function(){reject(new Error('load_error'))};
+      img.src=reader.result;
+    };
+    reader.onerror=function(){reject(new Error('read_error'))};
+    reader.readAsDataURL(file);
+  });
 }
 
 /* ---------- state ---------- */
@@ -697,7 +807,7 @@ function openView(it){
       (it.message?h('blockquote',{class:'msg',text:'“'+it.message+'”'}):h('p',{class:'fine',text:'Người gửi không để lại lời nhắn.'})),
     h('p',{class:'meta'},'Người gửi: ',h('b',{text:it.name||'Một người bạn ẩn danh'})),
     h('p',{class:'meta'},'Treo lên cây lúc ',h('b',{text:when(it.createdAt)||'không rõ'}),' · Màu '+c.label.toLowerCase()),
-    it.confirmed?null:h('p',{class:'fine',text:'Khoản đóng góp này chưa được ban tổ chức xác nhận nên chưa tính vào quỹ.'})
+    it.confirmed?null:h('p',{class:'fine',text:'Khoản đóng góp này chưa được Ban tổ chức ITC – HPU2 xác nhận nên chưa tính vào quỹ.'})
   ];
   openOverlay(body);
 }
@@ -714,10 +824,10 @@ function openAdd(){
   });
   function setAmt(v){amount=v;amtIn.value=v?money(v):'';chips.forEach(function(c,i){c.setAttribute('aria-pressed',String([10000,20000,50000,100000][i]===v))});amtErr.textContent=''}
   amtIn.addEventListener('input',function(){var d=amtIn.value.replace(/\D/g,'').slice(0,10);amount=d?parseInt(d,10):0;amtIn.value=d?money(amount):'';chips.forEach(function(c,i){c.setAttribute('aria-pressed',String([10000,20000,50000,100000][i]===amount))});amtErr.textContent=''});
-  var nameIn=h('input',{type:'text',id:'fName',maxlength:'60',autocomplete:'name',placeholder:'Tên hoặc biệt danh'});
+  var nameIn=h('input',{type:'text',id:'fName',maxlength:'60',autocomplete:'name',placeholder:'Tên, lớp/khóa hoặc biệt danh'});
   var anon=h('input',{type:'checkbox',id:'fAnon'});
   anon.addEventListener('change',function(){nameIn.disabled=anon.checked;if(anon.checked)nameIn.value=''});
-  var msgIn=h('textarea',{id:'fMsg',maxlength:'300',placeholder:'Viết vài dòng yêu thương gửi đến các em nhỏ, những hoàn cảnh khó khăn…'});
+  var msgIn=h('textarea',{id:'fMsg',maxlength:'300',placeholder:'Viết vài dòng yêu thương gửi đến các em nhỏ và những hoàn cảnh khó khăn…'});
   var cnt=h('span',{text:'0/300'});
   msgIn.addEventListener('input',function(){cnt.textContent=msgIn.value.length+'/300'});
   var sw=[['rand','Ngẫu nhiên']].concat(COLOR_KEYS.map(function(k){return [k,COLORS[k].label]})).map(function(p){
@@ -735,7 +845,7 @@ function openAdd(){
     h('div',{class:'field'},h('div',{class:'lbl',text:'Màu quả bóng'}),h('div',{class:'swatches',role:'group'},sw)),
     canSubmit()?null:h('div',{class:'warn',text:S.db?'Đang khởi tạo phiên kết nối bảo mật. Vui lòng thử lại sau vài giây hoặc tải lại trang.':'Trang web chưa được kết nối cơ sở dữ liệu Firebase nên chưa thể gửi bóng.'}),
     formErr,go,
-    h('p',{class:'fine',text:'Quả bóng hiện lên cây ngay. Số tiền chỉ được tính vào quỹ sau khi ban tổ chức xác nhận đã nhận.'})
+    h('p',{class:'fine',text:'Quả bóng hiện lên cây ngay. Số tiền chỉ được tính vào quỹ sau khi Ban tổ chức ITC – HPU2 xác nhận đã nhận.'})
   );
   if(!canSubmit()) go.disabled=true;
   var o=openOverlay([h('h2',{text:'Thêm quả bóng yêu thương'}),form]);
@@ -771,9 +881,9 @@ function showDone(o,item){
   o.sheet.appendChild(h('div',{class:'ok-view'},
     h('div',{class:'big-ball',style:ballCss(item.color)}),
     h('h2',{text:'Cảm ơn bạn!'}),
-    h('p',{text:'Bạn đã góp thêm một ánh sáng cho mùa đông này. Cảm ơn bạn vì đã lan tỏa yêu thương!'}),
+    h('p',{text:'Mỗi quả bóng là một tấm lòng – Cùng ITC thắp sáng mùa đông yêu thương.'}),
     pay?h('div',{class:'pay'},h('b',{text:'Hướng dẫn gửi khoản đóng góp'}),'\n'+pay):null,
-    h('p',{class:'fine',text:'Khoản '+money(item.amount)+'đ sẽ được tính vào quỹ khi ban tổ chức xác nhận đã nhận.'}),
+    h('p',{class:'fine',text:'Khoản '+money(item.amount)+'đ sẽ được tính vào quỹ khi Ban tổ chức ITC – HPU2 xác nhận đã nhận.'}),
     h('button',{class:'btn btn-gold submit',type:'button',text:'Xem quả bóng trên cây',onclick:function(){o.close();Tree.focus(key);}})
   ));
   var b=o.sheet.querySelector('.submit');if(b)b.focus();
@@ -794,14 +904,59 @@ function openAdmin(){
   if(admin||!S.isAdmin) return;
   var tiles=h('div',{class:'tiles'}),tbody=h('tbody'),info=h('p',{class:'fine'});
   var cfg=S.config||{};
+  var draftLogoHpu2=cleanDataImg(cfg.logoHpu2)||'';
+  var draftLogoItc=cleanDataImg(cfg.logoItc)||'';
+
   var goalIn=h('input',{type:'text',id:'cGoal',inputmode:'numeric',value:cfg.goal?money(cfg.goal):'',placeholder:'Ví dụ 50.000.000'});
   goalIn.addEventListener('input',function(){var d=goalIn.value.replace(/\D/g,'').slice(0,12);goalIn.value=d?money(parseInt(d,10)):''});
-  var orgIn=h('input',{type:'text',id:'cOrg',maxlength:'120',value:cfg.org||''});
-  var conIn=h('textarea',{id:'cCon',maxlength:'500',placeholder:'Email, số điện thoại, Facebook…'});conIn.value=cfg.contact||'';
-  var payIn=h('textarea',{id:'cPay',maxlength:'600',placeholder:'Số tài khoản, nội dung chuyển khoản…'});payIn.value=cfg.pay||'';
-  var saveCfg=h('button',{class:'btn btn-gold btn-sm',type:'button',text:'Lưu thông tin chiến dịch',onclick:function(){
-    guard(function(){return S.db.doc('config/main').set({goal:parseInt(goalIn.value.replace(/\D/g,'')||'0',10)||0,org:cleanStr(orgIn.value,120),contact:cleanStr(conIn.value,500,true),pay:cleanStr(payIn.value,600,true)}).then(function(){toast('Đã lưu thông tin chiến dịch.')})});
+  var fanIn=h('input',{type:'url',id:'cFan',maxlength:'300',value:cleanSafeUrl(cfg.fanpageUrl)||'',placeholder:'https://www.facebook.com/...'});
+  var payIn=h('textarea',{id:'cPay',maxlength:'600',placeholder:'Số tài khoản, ngân hàng, cú pháp chuyển khoản của chiến dịch…'});payIn.value=cfg.pay||'';
+
+  function makeLogoUploader(label,currentData,defaultFile,fallbackText,onChange){
+    var imgEl=h('img',{src:currentData||defaultFile,alt:label,onload:function(){imgEl.hidden=false;fbEl.hidden=true},onerror:function(){imgEl.hidden=true;fbEl.hidden=false}});
+    var fbEl=h('span',{class:'logo-fallback',text:fallbackText});
+    var fileIn=h('input',{type:'file',accept:'image/*'});
+    fileIn.addEventListener('change',function(){
+      var f=fileIn.files&&fileIn.files[0];
+      if(!f) return;
+      resizeLogoFile(f).then(function(dataUrl){
+        onChange(dataUrl);
+        imgEl.src=dataUrl;
+      }).catch(function(){toast('Không đọc được ảnh logo. Hãy chọn file PNG hoặc JPG.')});
+    });
+    var clearBtn=h('button',{class:'btn btn-ghost btn-sm',type:'button',text:'Đặt lại',onclick:function(){
+      onChange('');
+      fileIn.value='';
+      imgEl.src=defaultFile;
+    }});
+    return h('div',{class:'logo-upload-card'},
+      h('span',{class:'logo-slot'},imgEl,fbEl),
+      h('div',{style:'min-width:0;flex:1;display:flex;flex-direction:column;gap:6px'},
+        h('strong',{style:'font-size:13px',text:label}),
+        fileIn,
+        h('div',null,clearBtn)
+      )
+    );
+  }
+
+  var upHpu2=makeLogoUploader('Logo Trường ĐHSP Hà Nội 2 (HPU2)',draftLogoHpu2,'logo-hpu2.jpg','HPU2',function(v){draftLogoHpu2=v});
+  var upItc=makeLogoUploader('Logo CLB Tin học (ITC)',draftLogoItc,'logo-itc.png','ITC',function(v){draftLogoItc=v});
+
+  var saveCfg=h('button',{class:'btn btn-gold btn-sm',type:'button',text:'Lưu cấu hình chiến dịch & logo',onclick:function(){
+    var rawFan=fanIn.value.trim();
+    var validFan=cleanSafeUrl(rawFan);
+    if(rawFan&&!validFan){toast('Link Fanpage phải bắt đầu bằng https://www.facebook.com/...');return}
+    guard(function(){
+      return S.db.doc('config/main').set({
+        goal:parseInt(goalIn.value.replace(/\D/g,'')||'0',10)||0,
+        fanpageUrl:validFan,
+        pay:cleanStr(payIn.value,600,true),
+        logoHpu2:draftLogoHpu2,
+        logoItc:draftLogoItc
+      }).then(function(){toast('Đã lưu cấu hình và nhận diện chiến dịch.')});
+    });
   }});
+
   var q=h('input',{type:'text',id:'aq',placeholder:'Ví dụ 12 hoặc #012'});
   var st=h('select',{id:'ast'},h('option',{value:'all',text:'Tất cả'}),h('option',{value:'confirmed',text:'Đã xác nhận'}),h('option',{value:'pending',text:'Đang chờ'}),h('option',{value:'removed',text:'Đã xóa'}));
   var d1=h('input',{type:'date',id:'ad1'}),d2=h('input',{type:'date',id:'ad2'});
@@ -814,19 +969,22 @@ function openAdmin(){
   var table=h('table',null,h('thead',null,h('tr',null,['Mã','Thời gian','Người gửi','Số tiền','Trạng thái','Lời nhắn','Thao tác'].map(function(t){return h('th',{text:t})}))),tbody);
   var o=openOverlay([
     h('div',{class:'admin-bar'},
-      h('h2',{text:'Quản trị Mùa Đông Ấm'}),
+      h('h2',{text:'Quản trị Mùa Đông Ấm · ITC – HPU2'}),
       h('div',{style:'display:flex;align-items:center;gap:10px;flex-wrap:wrap'},
         S.email?h('span',{class:'fine',style:'margin:0',text:S.email}):null,
         logoutBtn
       )
     ),
     tiles,
-    h('details',{class:'cfg'},h('summary',{text:'Thông tin chiến dịch và footer'}),
+    h('details',{class:'cfg'},h('summary',{text:'Cấu hình mục tiêu, hướng dẫn chuyển khoản & tải lên Logo'}),
       h('div',{class:'field'},h('label',{for:'cGoal',text:'Mục tiêu gây quỹ (VNĐ)'}),goalIn),
-      h('div',{class:'field'},h('label',{for:'cOrg',text:'Đơn vị tổ chức'}),orgIn),
-      h('div',{class:'field'},h('label',{for:'cCon',text:'Liên hệ và mạng xã hội'}),conIn),
       h('div',{class:'field'},h('label',{for:'cPay',text:'Hướng dẫn gửi tiền (hiện sau khi người dùng gửi bóng)'}),payIn),
-      h('div',{style:'margin-top:14px'},saveCfg)),
+      h('div',{class:'field'},h('label',{for:'cFan',text:'Đường dẫn Fanpage Facebook chính thức (tùy chọn)'}),fanIn),
+      h('div',{class:'field'},
+        h('div',{class:'lbl',text:'Tải lên Logo chính thức (hiển thị trên Header và Footer)'}),
+        h('div',{class:'logo-upload-grid'},upHpu2,upItc)
+      ),
+      h('div',{style:'margin-top:16px'},saveCfg)),
     h('div',{class:'bar-tools'},h('div',null,h('label',{for:'aq',text:'Tìm theo mã'}),q),h('div',null,h('label',{for:'ast',text:'Trạng thái'}),st),h('div',null,h('label',{for:'ad1',text:'Từ ngày'}),d1),h('div',null,h('label',{for:'ad2',text:'Đến ngày'}),d2),h('div',null,addM)),
     h('div',{class:'tbl-wrap'},table),info],true);
   admin={o:o,tiles:tiles,tbody:tbody,info:info};
@@ -920,6 +1078,22 @@ function countTo(el,v,fmt){
   if(reduce||from===v){el.textContent=fmt(v);return}
   var t0=performance.now();(function step(now){var p=clamp((now-t0)/700,0,1),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(v-from)*e));if(p<1&&shown[el.id]===v)requestAnimationFrame(step)})(t0);
 }
+function renderBrandAssets(){
+  var hpu2Src=cleanDataImg(S.config.logoHpu2)||'logo-hpu2.jpg';
+  var itcSrc=cleanDataImg(S.config.logoItc)||'logo-itc.png';
+  $$('img[data-logo="hpu2"]').forEach(function(img){if(img.getAttribute('src')!==hpu2Src) img.src=hpu2Src});
+  $$('img[data-logo="itc"]').forEach(function(img){if(img.getAttribute('src')!==itcSrc) img.src=itcSrc});
+
+  var fanWrap=$('#fFanpage');
+  var fanUrl=cleanSafeUrl(S.config.fanpageUrl)||cleanSafeUrl(DEFAULT_FANPAGE_URL);
+  if(fanWrap){
+    if(fanUrl){
+      fanWrap.replaceChildren(h('a',{href:fanUrl,target:'_blank',rel:'noopener noreferrer',text:'Câu lạc bộ Tin học HPU2'}));
+    }else{
+      fanWrap.textContent='Câu lạc bộ Tin học HPU2';
+    }
+  }
+}
 function renderStats(){
   var s=S.stats,goal=Number(S.config.goal)||0;
   countTo($('#sBalls'),s.balls,String);
@@ -932,16 +1106,14 @@ function renderStats(){
   var bar=$('#goalBar');bar.setAttribute('aria-valuenow',String(Math.round(pct)));
   $('#goalText').textContent=goal?'Đã gửi trao '+money(s.sum)+' / '+money(goal)+' VNĐ':'Ban tổ chức chưa đặt mục tiêu gây quỹ.';
   $('#goalPct').textContent=goal?(pct<10?pct.toFixed(1):Math.round(pct))+'%':'';
-  $('#fOrg').textContent=cleanStr(S.config.org||'',120)||'Ban tổ chức chiến dịch Mùa Đông Ấm';
-  var con=cleanStr(S.config.contact||'',500,true);
-  $('#fContact').textContent=con||'Thông tin liên hệ sẽ được ban tổ chức cập nhật.';
+  renderBrandAssets();
 }
 function renderNotes(){
   var list=S.visible.filter(function(it){return it.message&&!it.hidden}).slice(-8).reverse();
   var sig=list.map(function(it){return it.key+it.message.length+it.color}).join('|');
   if(sig===sigNotes) return;sigNotes=sig;
   var row=$('#noteRow');row.replaceChildren();
-  if(!list.length){row.appendChild(h('div',{class:'empty-note',text:'Chưa có lời nhắn nào trên cây. Hãy là người đầu tiên treo một quả bóng.'}));return}
+  if(!list.length){row.appendChild(h('div',{class:'empty-note',text:'Chưa có lời nhắn nào trên cây. Hãy là người đầu tiên treo một quả bóng yêu thương cùng ITC – HPU2.'}));return}
   list.forEach(function(it){
     row.appendChild(h('button',{class:'note',type:'button',onclick:function(){openView(it)}},
       h('span',{class:'tag'},h('span',{class:'dot',style:ballCss(it.color)}),'Quả bóng '+it.code),
@@ -978,7 +1150,7 @@ function adminLogin(){
   S.auth.signInWithPopup(provider).then(function(res){
     var u=res&&res.user;
     if(u&&isAdminEmail(u.email)){
-      toast('Đã đăng nhập Ban tổ chức ('+u.email+').');
+      toast('Đã đăng nhập Ban tổ chức ITC ('+u.email+').');
       setTimeout(openAdmin,200);
     }else{
       toast('Email '+(u&&u.email?u.email:'này')+' chưa được cấp quyền Ban tổ chức.');
@@ -993,12 +1165,6 @@ function adminLogin(){
   });
 }
 function connect(){
-  if(typeof firebase==='undefined'||!FIREBASE_CONFIG||FIREBASE_CONFIG.apiKey==='DAN_API_KEY_CUA_BAN_VAO_DAY'){
-    S.offline=true;
-    showLoadError('Chưa dán mã cấu hình Firebase vào file index.html.');
-    refresh();
-    return;
-  }
   var timer=setTimeout(function(){if(!S.loaded.wishes) showLoadError('Chưa tải được dữ liệu từ Firebase. Cây sẽ tự cập nhật khi có kết nối.')},10000);
   try{
     if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
