@@ -229,6 +229,13 @@ input::placeholder,textarea::placeholder{color:rgba(174,191,182,.6)}
 .qr-img[hidden],.btn[hidden]{display:none}
 .qr-static{padding:20px}
 
+.btn-fb{background:#1877f2;color:#fff;box-shadow:0 6px 22px rgba(24,119,242,.35)}
+.btn-fb svg{width:22px;height:22px;flex:none}
+.ok-view .share-open{width:100%;margin-top:10px;min-height:52px;font-size:16px}
+.share-img{display:block;height:min(52vh,520px);max-width:100%;aspect-ratio:9/16;margin:0 auto;border-radius:14px;border:2px solid rgba(240,189,79,.6);background:rgba(3,12,9,.5)}
+.share-tip{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(240,189,79,.12);border:1px dashed rgba(240,189,79,.55);font-size:14px;text-align:center}
+.share-view .submit{margin-top:10px;text-decoration:none;box-sizing:border-box}
+
 /* admin */
 .admin-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-right:36px}
 .admin-bar h2{margin:0}
@@ -365,7 +372,7 @@ tr.gone td{opacity:.45}
             </span>
           </span>
           <span class="brand-text">
-            <span class="brand-title">MÙA ĐÔNG ẤM 2026</span>
+            <span class="brand-title">MÙA ĐÔNG ẤM</span>
             <span class="brand-sub">ITC – HPU2</span>
           </span>
         </div>
@@ -466,7 +473,7 @@ function cleanStr(v,n,keepNl){
 function cleanSafeUrl(u){
   if(typeof u!=='string') return '';
   u=u.trim();
-  if(/^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com)\/[A-Za-z0-9._\-/?=&%#]+$/i.test(u)) return u.slice(0,300);
+  if(/^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.com)\/[A-Za-z0-9._\-/?=&%#]+$/i.test(u)) return u.slice(0,300);
   return '';
 }
 function cleanDataImg(s){
@@ -810,6 +817,8 @@ var Tree=(function(){
     },
     ok:function(){return ok},
     onPick:function(f){onPick=f},
+    layout:function(i){return slot(i)},
+    tiers:TIERS,
     setPaused:function(v){paused=v},
     zoomBy:function(f){zoom=clamp(zoom*f,.75,1.45)},
     focus:function(key){
@@ -945,6 +954,127 @@ function submitItem(item){
     return ref.set({items:cur.concat([item])});
   });
 }
+/* ---------- chia sẻ Story (chỉ đọc dữ liệu, không ghi gì) ---------- */
+var FB_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.85v-8.38H7.08V12h3.02V9.36c0-2.98 1.78-4.63 4.5-4.63 1.3 0 2.67.23 2.67.23v2.93h-1.5c-1.49 0-1.95.92-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12z"/></svg>';
+function siteUrl(){
+  return /^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'';
+}
+function loadImg(src){
+  return new Promise(function(res){
+    if(location.protocol==='file:'&&src.indexOf('data:')!==0) return res(null);
+    var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src;
+    setTimeout(function(){res(null)},4000);
+  });
+}
+function wrapText(g,text,x,y,maxW,lh){
+  var line='';
+  text.split(' ').forEach(function(w){
+    var t=line?line+' '+w:w;
+    if(line&&g.measureText(t).width>maxW){g.fillText(line,x,y);y+=lh;line=w}else line=t;
+  });
+  g.fillText(line,x,y);return y;
+}
+function fitText(g,text,x,y,maxW,size,weight,family){
+  do{g.font=weight+' '+size+'px '+family;size-=1}while(g.measureText(text).width>maxW&&size>14);
+  g.fillText(text,x,y);
+}
+function drawStory(item,key,logos){
+  var W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;
+  var g=c.getContext('2d'),SERIF="'Times New Roman',Times,'Liberation Serif',serif",SANS="'Be Vietnam Pro',system-ui,sans-serif",i;
+  var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#14463a');bg.addColorStop(.55,'#0a241c');bg.addColorStop(1,'#061310');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  for(i=0;i<170;i++){g.fillStyle='rgba(255,255,255,'+(.15+frac(i*.317)*.5)+')';g.beginPath();g.arc(frac(i*.7548776)*W,frac(i*.5698403)*H,1.5+frac(i*.137)*3.5,0,7);g.fill()}
+  g.strokeStyle='rgba(240,189,79,.55)';g.lineWidth=3;g.strokeRect(34,34,W-68,H-68);
+  g.textAlign='center';g.textBaseline='alphabetic';
+
+  // logo và tên CLB
+  [['HPU2',logos[0],W/2-75],['ITC',logos[1],W/2+75]].forEach(function(l){
+    g.save();g.beginPath();g.arc(l[2],165,62,0,7);g.fillStyle='#fff';g.fill();g.clip();
+    if(l[1]){var k=Math.min(112/l[1].width,112/l[1].height),w=l[1].width*k,hh=l[1].height*k;g.drawImage(l[1],l[2]-w/2,165-hh/2,w,hh)}
+    else{g.fillStyle='#9e1c24';g.font='700 32px '+SANS;g.fillText(l[0],l[2],176)}
+    g.restore();
+  });
+  g.fillStyle='#f7f4ee';fitText(g,'CÂU LẠC BỘ TIN HỌC (ITC – HPU2)',W/2,280,940,40,'700',SANS);
+  g.fillStyle='#aebfb6';fitText(g,'Trường Đại học Sư phạm Hà Nội 2',W/2,326,940,32,'500',SANS);
+  g.fillStyle='#f0bd4f';fitText(g,'MÙA ĐÔNG ẤM 2026',W/2,425,940,82,'700',SERIF);
+
+  // cây thông
+  var U=158,base=1490;
+  function Y(y){return base-(y-.9)*U}
+  g.fillStyle='#e9f1f2';g.beginPath();g.ellipse(W/2,base+78,400,48,0,0,7);g.fill();
+  g.fillStyle='#6b4423';g.fillRect(W/2-45,base-20,90,100);
+  Tree.tiers.forEach(function(t,n){
+    var top=Y(t.y+t.h),bot=Y(t.y),r=t.r*U,gr=g.createLinearGradient(W/2-r,0,W/2+r,0);
+    gr.addColorStop(0,'#0f4634');gr.addColorStop(.5,n%2?'#22775a':'#1d6c51');gr.addColorStop(1,'#0f4634');
+    g.fillStyle=gr;g.beginPath();g.moveTo(W/2,top);g.lineTo(W/2+r,bot);
+    for(var k=1;k<=8;k++) g.quadraticCurveTo(W/2+r-(k-.5)*r/4,bot+34,W/2+r-k*r/4,bot);
+    g.closePath();g.fill();
+  });
+  g.fillStyle='#f6c453';g.shadowColor='#ffd36b';g.shadowBlur=50;g.beginPath();
+  for(i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,R=i%2?30:70;g.lineTo(W/2+Math.cos(a)*R,Y(6.4)+Math.sin(a)*R)}
+  g.closePath();g.fill();g.shadowBlur=0;
+
+  // bóng: xoay cây để bóng của người dùng ở chính giữa phía trước
+  var list=S.visible.slice(),mine=list.filter(function(b){return b.key===key})[0];
+  if(!mine){mine={key:key,n:S.items.length+1,color:item.color};list.push(mine)}
+  var turn=Math.PI/2-Tree.layout(mine.n-1).a,R0=clamp(25*Math.sqrt(80/Math.max(list.length,1)),13,25);
+  function proj(b){var o=Tree.layout(b.n-1),an=o.a+turn;return {b:b,x:W/2+Math.cos(an)*o.r*1.02*U,y:Y(o.y),z:Math.sin(an)*o.r}}
+  function ball(x,y,r,key){
+    var hex=(COLORS[key]||COLORS.red).hex,gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);
+    gr.addColorStop(0,'#fff');gr.addColorStop(.35,hex);gr.addColorStop(.85,hex);gr.addColorStop(1,'rgba(0,0,0,.55)');
+    g.fillStyle='#e2b04a';g.fillRect(x-r*.22,y-r*1.28,r*.44,r*.4);
+    g.fillStyle=hex;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=gr;g.fill();
+  }
+  list.map(proj).filter(function(p){return p.b!==mine&&p.z>=-.15}).sort(function(a,b){return a.z-b.z}).forEach(function(p){ball(p.x,p.y,R0,p.b.color)});
+  var m=proj(mine),MR=48;
+  var halo=g.createRadialGradient(m.x,m.y,MR*.6,m.x,m.y,MR*2.8);halo.addColorStop(0,'rgba(255,230,150,.95)');halo.addColorStop(1,'rgba(255,230,150,0)');
+  g.fillStyle=halo;g.beginPath();g.arc(m.x,m.y,MR*2.8,0,7);g.fill();
+  ball(m.x,m.y,MR,mine.color);
+  g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(m.x,m.y,MR+9,0,7);g.stroke();
+  g.fillStyle='#f0bd4f';g.beginPath();if(g.roundRect)g.roundRect(m.x-135,m.y+72,270,58,29);else g.rect(m.x-135,m.y+72,270,58);g.fill();
+  g.fillStyle='#0a1512';g.font='700 30px '+SANS;g.fillText('Bóng của mình',m.x,m.y+111);
+
+  // thông điệp và link
+  g.fillStyle='#f7f4ee';g.font='700 52px '+SERIF;
+  wrapText(g,'“Mình đã góp một quả bóng yêu thương cùng ITC – Mùa Đông Ấm 2026”',W/2,1660,920,66);
+  var url=siteUrl().replace(/^https?:\/\//,'').replace(/\/$/,'');
+  if(url){g.fillStyle='#f0bd4f';fitText(g,url,W/2,1830,940,36,'600',SANS)}
+  return c;
+}
+function makeStory(item,key){
+  var fonts=document.fonts?Promise.race([Promise.all(['500','600','700'].map(function(w){return document.fonts.load(w+" 40px 'Be Vietnam Pro'",'Mùa Đông')})),new Promise(function(r){setTimeout(r,2500)})]).catch(function(){}):Promise.resolve();
+  return Promise.all([loadImg(cleanDataImg(S.config.logoHpu2)||'logo-hpu2.jpg'),loadImg(cleanDataImg(S.config.logoItc)||'logo-itc.png'),fonts]).then(function(r){
+    function blob(logos){return new Promise(function(res,rej){drawStory(item,key,logos).toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/png')})}
+    return blob([r[0],r[1]]).catch(function(){return blob([null,null])});
+  });
+}
+function openShare(item,key){
+  var img=h('img',{class:'share-img',alt:'Ảnh Story: cây thông yêu thương với quả bóng của bạn được làm nổi bật'});
+  var status=h('p',{class:'fine',role:'status',style:'text-align:center',text:'Đang tạo ảnh…'});
+  var share=h('button',{class:'btn btn-fb submit',type:'button',hidden:true});
+  share.innerHTML=FB_ICON+'<span>Chia sẻ ảnh</span>';
+  var down=h('a',{class:'btn btn-gold submit',download:'itc-mua-dong-am-2026.png',hidden:true,text:'Tải ảnh về'});
+  var fan=cleanSafeUrl(S.config.fanpageUrl)||cleanSafeUrl(DEFAULT_FANPAGE_URL);
+  var o=openOverlay(h('div',{class:'share-view'},
+    h('h2',{text:'Chia sẻ cây thông'}),img,status,share,down,
+    h('p',{class:'share-tip',text:'Đừng quên gắn thẻ Fanpage Câu lạc bộ Tin học HPU2 khi chia sẻ để cùng lan tỏa chiến dịch nhé!'}),
+    fan?h('a',{class:'btn btn-ghost submit',href:fan,target:'_blank',rel:'noopener noreferrer',text:'Mở Fanpage CLB Tin học HPU2'}):null));
+  var url='';
+  o.onClose=function(){if(url) URL.revokeObjectURL(url)};
+  makeStory(item,key).then(function(b){
+    if(!o.scrim.isConnected) return;
+    url=URL.createObjectURL(b);img.src=url;down.href=url;down.hidden=false;
+    var file=null;try{file=new File([b],'itc-mua-dong-am-2026.png',{type:'image/png'})}catch(e){}
+    var ok=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
+    var manual='Hãy tải ảnh về, mở Facebook, chọn “Tạo tin” rồi chọn ảnh vừa tải.';
+    status.textContent=ok?'Nhấn “Chia sẻ ảnh” rồi chọn Facebook. Nếu không thấy mục Tin (Story), hãy tải ảnh về và đăng thủ công.':manual;
+    share.hidden=!ok;
+    share.onclick=function(){
+      navigator.share({files:[file]}).catch(function(e){if(!e||e.name!=='AbortError') status.textContent='Chưa mở được chia sẻ. '+manual});
+    };
+  }).catch(function(){status.textContent='Chưa tạo được ảnh. Hãy đóng và thử lại.'});
+}
+
 var doneWatch=null;
 function showDone(o,item,reviewKey){
   var key=reviewKey||S.uid+'_'+item.id,review=!!reviewKey,wishOnly=!item.amount;
@@ -968,6 +1098,11 @@ function showDone(o,item,reviewKey){
       h('dl',{class:'qr-info'},rows.filter(Boolean).map(function(r){return [h('dt',{text:r[0]}),h('dd',{text:r[1]})]})));
   }
   var state=h('div',{class:'pay-state',role:'status',hidden:true});
+  var shareBtn=null;
+  if(!review){
+    shareBtn=h('button',{class:'btn btn-fb share-open',type:'button',onclick:function(){openShare(item,key)}});
+    shareBtn.innerHTML=FB_ICON+'<span>Chia sẻ lên Story</span>';
+  }
   function claim(text){paid.hidden=true;cash.hidden=true;state.hidden=false;state.textContent=text}
   var paid=h('button',{class:'btn btn-gold submit',type:'button',hidden:wishOnly,text:'Tôi đã chuyển khoản',onclick:function(){
     claim('Cảm ơn bạn. Giao dịch đang chờ Ban tổ chức đối soát. Số tiền chỉ được cộng vào quỹ sau khi được xác nhận.');
@@ -986,7 +1121,7 @@ function showDone(o,item,reviewKey){
     pay?h('div',{class:'pay'},h('b',{text:'Hướng dẫn gửi khoản đóng góp'}),'\n'+pay):null,
     (!wishOnly&&!bank&&!pay)?h('p',{class:'warn',text:'Ban tổ chức chưa cập nhật thông tin nhận tiền. Vui lòng liên hệ hotline 0968618523.'}):null,
     wishOnly?null:h('p',{class:'fine',text:'Khoản '+money(item.amount)+'đ sẽ được tính vào quỹ khi Ban tổ chức ITC – HPU2 xác nhận đã nhận.'}),
-    state,paid,cash,
+    state,paid,cash,shareBtn,
     h('button',{class:'btn btn-ghost submit',type:'button',text:'Xem quả bóng trên cây',onclick:function(){o.close();Tree.focus(key);}})
   ));
   doneWatch=function(){
