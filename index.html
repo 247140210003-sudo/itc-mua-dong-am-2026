@@ -1043,7 +1043,7 @@ function drawStory(item,key,logos){
 }
 function makeStory(item,key){
   var fonts=document.fonts?Promise.race([Promise.all(['500','600','700'].map(function(w){return document.fonts.load(w+" 40px 'Be Vietnam Pro'",'Mùa Đông')})),new Promise(function(r){setTimeout(r,2500)})]).catch(function(){}):Promise.resolve();
-  return Promise.all([loadImg(cleanDataImg(S.config.logoHpu2)||'logo-hpu2.jpg'),loadImg(cleanDataImg(S.config.logoItc)||'logo-itc.png'),fonts]).then(function(r){
+  return Promise.all([loadImg(cleanDataImg(S.config.logoHpu2)||'logo-iit.jpg'),loadImg(cleanDataImg(S.config.logoItc)||'logo-itc.png'),fonts]).then(function(r){
     function blob(logos){return new Promise(function(res,rej){drawStory(item,key,logos).toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/png')})}
     return blob([r[0],r[1]]).catch(function(){return blob([null,null])});
   });
@@ -1192,7 +1192,7 @@ function openAdmin(){
     );
   }
 
-  var upHpu2=makeLogoUploader('Logo Trường ĐHSP Hà Nội 2 (HPU2)',draftLogoHpu2,'logo-hpu2.jpg','HPU2',function(v){draftLogoHpu2=v});
+  var upHpu2=makeLogoUploader('Logo Trường ĐHSP Hà Nội 2 (HPU2)',draftLogoHpu2,'logo-iit.jpg','HPU2',function(v){draftLogoHpu2=v});
   var upItc=makeLogoUploader('Logo CLB Tin học (ITC)',draftLogoItc,'logo-itc.png','ITC',function(v){draftLogoItc=v});
 
   var saveCfg=h('button',{class:'btn btn-gold btn-sm',type:'button',text:'Lưu cấu hình chiến dịch & logo',onclick:function(){
@@ -1340,7 +1340,7 @@ function countTo(el,v,fmt){
   var t0=performance.now();(function step(now){var p=clamp((now-t0)/700,0,1),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(v-from)*e));if(p<1&&shown[el.id]===v)requestAnimationFrame(step)})(t0);
 }
 function renderBrandAssets(){
-  var hpu2Src=cleanDataImg(S.config.logoHpu2)||'logo-hpu2.jpg';
+  var hpu2Src=cleanDataImg(S.config.logoHpu2)||'logo-iit.jpg';
   var itcSrc=cleanDataImg(S.config.logoItc)||'logo-itc.png';
   $$('img[data-logo="hpu2"]').forEach(function(img){if(img.getAttribute('src')!==hpu2Src) img.src=hpu2Src});
   $$('img[data-logo="itc"]').forEach(function(img){if(img.getAttribute('src')!==itcSrc) img.src=itcSrc});
