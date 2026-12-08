@@ -140,20 +140,41 @@ button{cursor:pointer}
 .notes{padding-block:40px 56px}
 .notes-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .arrows{display:flex;gap:8px}
+.arrows[hidden]{display:none}
 .arrows button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(247,244,238,.06)}
 .row{--n:1;--i:0;overflow:hidden;padding-block:6px 14px;touch-action:pan-y}
 @media (min-width:600px){.row{--n:2}}
 @media (min-width:900px){.row{--n:4}}
 .track{display:flex;gap:14px;transform:translateX(calc(var(--i) * (100% + 14px) / var(--n) * -1));transition:transform .45s cubic-bezier(.25,.8,.25,1)}
-.note{flex:0 0 calc((100% - (var(--n) - 1) * 14px) / var(--n));text-align:left;background:linear-gradient(180deg,rgba(26,90,69,.55),rgba(11,33,25,.8));border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.note{flex:0 0 calc((100% - (var(--n) - 1) * 14px) / var(--n));text-align:left;background:linear-gradient(180deg,rgba(26,90,69,.55),rgba(11,33,25,.8));border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.note-open{display:flex;flex-direction:column;gap:12px;background:none;border:0;padding:0;text-align:left;min-width:0;width:100%}
 .note:hover{border-color:rgba(240,189,79,.5)}
-.note:focus-visible{outline-offset:-4px;border-radius:18px}
+.note-open:focus-visible{outline-offset:2px;border-radius:10px}
 .note .tag{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 4px rgba(0,0,0,.3),inset 2px 2px 3px rgba(255,255,255,.5)}
-.note q{quotes:none;font-family:var(--font-display);font-style:italic;font-size:18px;line-height:1.4;min-height:5.6em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.note .who{display:block;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note time{display:block;margin-top:-8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.note q{quotes:none;font-family:var(--font-display);font-style:italic;font-size:18px;line-height:1.4;min-height:5.6em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+.note.open q{display:block;overflow:visible}
+.note{cursor:pointer}
+.more-text{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--gold);font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.more-text.none{visibility:hidden}
+.note-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.track,.pin-grid{align-items:flex-start}
+.note .who{display:block;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note time{display:block;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .arrows button:disabled{opacity:.3;cursor:default}
+.note.pinned{border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(240,189,79,.2),rgba(11,33,25,.85));box-shadow:inset 0 0 24px rgba(240,189,79,.14)}
+.pin-badge{align-self:flex-start;font-size:12px;font-weight:700;color:var(--ink);background:linear-gradient(180deg,#f8d578,#e2a93a);border-radius:999px;padding:2px 10px}
+.pin-btn{align-self:flex-start}
+.pins{margin:0 0 22px}
+.pins[hidden]{display:none}
+.pins h3,.all-title{font-size:15px;margin:0 0 10px;color:var(--gold);letter-spacing:.06em}
+.pin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
+.note-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.note-tools input{flex:1 1 220px;width:auto}
+.note-tools .chip[aria-pressed=true]{background:rgba(240,189,79,.2)}
+.row.grid .track{flex-wrap:wrap;transform:none;transition:none}
+.row.grid{touch-action:auto}
+.more-wrap{text-align:center;margin-top:6px}
 .empty-note{padding:26px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);flex:1}
 
 /* footer */
@@ -348,10 +369,18 @@ tr.gone td{opacity:.45}
   <section class="notes" id="loi-nhan">
     <div class="wrap">
       <div class="notes-head">
-        <h2>Lời nhắn mới nhất</h2>
+        <h2>Danh sách lời nhắn</h2>
         <div class="arrows"><button type="button" id="prevN" aria-label="Lời nhắn trước">‹</button><button type="button" id="nextN" aria-label="Lời nhắn sau">›</button></div>
       </div>
+      <div class="pins" id="pinBox" hidden><h3>📌 Lời nhắn được ghim</h3><div class="pin-grid" id="pinGrid"></div></div>
+      <div class="note-tools">
+        <input type="text" id="noteSearch" placeholder="Tìm theo lời nhắn, tên người gửi hoặc mã bóng" aria-label="Tìm lời nhắn">
+        <button type="button" class="chip" id="fAll" aria-pressed="true">Tất cả</button>
+        <button type="button" class="chip" id="fPin" aria-pressed="false">Đã ghim</button>
+        <button type="button" class="chip" id="viewBtn" aria-pressed="false">Xem dạng danh sách</button>
+      </div>
       <div class="row" id="noteRow" tabindex="0" aria-label="Danh sách lời nhắn"><div class="track" id="noteTrack"></div></div>
+      <div class="more-wrap"><button type="button" class="btn btn-ghost" id="moreBtn" hidden>Xem thêm</button></div>
     </div>
   </section>
 </main>
@@ -400,7 +429,7 @@ tr.gone td{opacity:.45}
         </div>
       </div>
     </div>
-    <div class="foot-copy">© 2026 CÂU LẠC BỘ TIN HỌC – VIỆN CÔNG NGHỆ THÔNG TIN – TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI 2. All rights reserved.</div>
+    <div class="foot-copy">© 2026 CÂU LẠC BỘ TIN HỌC – Viện Công nghệ Thông tin – TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI 2. All rights reserved.</div>
   </div>
 </footer>
 
@@ -562,10 +591,11 @@ function compute(){
   all.forEach(function(it,i){
     it.n=i+1; it.code='#'+String(it.n).padStart(3,'0');
     var e=S.edits.get(it.key);
-    it.removed=false; it.hidden=false;
+    it.removed=false; it.hidden=false; it.pinned=false;
     if(e&&typeof e==='object'){
       if(e.removed===true) it.removed=true;
       if(e.hidden===true) it.hidden=true;
+      if(e.pinned===true) it.pinned=true;
       if(typeof e.amount==='number'&&isFinite(e.amount)) it.amount=clamp(Math.round(e.amount),0,1e9);
       if(typeof e.name==='string') it.name=cleanStr(e.name,60);
       if(typeof e.message==='string') it.message=cleanStr(e.message,300,true);
@@ -890,6 +920,7 @@ function openView(it){
       o.close();showDone(openOverlay([]),it,it.key);
     }}):null
   ];
+  if(S.isAdmin&&it.message&&!it.hidden) body.push(h('button',{class:'btn btn-ghost submit',type:'button',text:it.pinned?'Bỏ ghim lời nhắn':'📌 Ghim lời nhắn',onclick:function(){o.close();togglePin(it)}}));
   var o=openOverlay(body.filter(Boolean));
 }
 
@@ -1284,6 +1315,7 @@ function rowFor(it){
     }}));
     tdA.appendChild(h('button',{class:'btn btn-ghost btn-sm',type:'button',text:'Sửa',onclick:function(){openEditor(it)}}));
     tdA.appendChild(h('button',{class:'btn btn-ghost btn-sm',type:'button',text:it.hidden?'Hiện lời nhắn':'Ẩn lời nhắn',onclick:function(){guard(function(){return mergeEdit(it.key,{hidden:!it.hidden})})}}));
+    if(it.message) tdA.appendChild(h('button',{class:'btn btn-ghost btn-sm',type:'button',text:it.pinned?'Bỏ ghim':'Ghim',onclick:function(){togglePin(it)}}));
     var del=h('button',{class:'btn btn-ghost btn-sm',type:'button',text:'Xóa'}),armed=false;
     del.addEventListener('click',function(){
       if(!armed){armed=true;del.textContent='Bấm lần nữa để xóa';del.classList.add('btn-red');setTimeout(function(){armed=false;del.textContent='Xóa';del.classList.remove('btn-red')},3000);return}
@@ -1374,13 +1406,14 @@ function renderStats(){
 var noteIdx=0,noteKeys=[];
 function perView(){return parseInt(getComputedStyle($('#noteRow')).getPropertyValue('--n'),10)||1}
 function goNote(i){
-  var row=$('#noteRow'),n=perView(),max=Math.max(0,noteKeys.length-n);
+  fitNotes();
+  var row=$('#noteRow'),n=perView(),grid=noteView.grid,max=grid?0:Math.max(0,noteKeys.length-n);
   noteIdx=clamp(i,0,max);
   row.style.setProperty('--i',noteIdx);row.scrollLeft=0;
   $('#prevN').disabled=noteIdx<=0;$('#nextN').disabled=noteIdx>=max;
   $$('.note',row).forEach(function(el,k){
-    var on=k>=noteIdx&&k<noteIdx+n;
-    el.tabIndex=on?0:-1;el.setAttribute('aria-hidden',String(!on));
+    var on=grid||(k>=noteIdx&&k<noteIdx+n);
+    $$('button',el).forEach(function(b){b.tabIndex=on?0:-1});el.setAttribute('aria-hidden',String(!on));
   });
 }
 function two(v){return (v<10?'0':'')+v}
@@ -1389,21 +1422,59 @@ function noteTime(ms){
   var d=new Date(ms);
   return two(d.getHours())+':'+two(d.getMinutes())+' · '+two(d.getDate())+'/'+two(d.getMonth()+1)+'/'+d.getFullYear();
 }
-function renderNotes(){
-  var list=S.visible.filter(function(it){return it.message&&!it.hidden}).slice(-8).reverse();
-  var sig=JSON.stringify(list.map(function(it){return [it.key,it.code,it.message,it.name,it.color,it.createdAt,it.amount,it.confirmed]}));
-  if(sig===sigNotes) return;sigNotes=sig;
-  var track=$('#noteTrack'),first=noteIdx>0?noteKeys[noteIdx]:null;
-  noteKeys=list.map(function(it){return it.key});
-  track.replaceChildren();
-  if(!list.length) track.appendChild(h('div',{class:'empty-note',text:'Chưa có lời nhắn nào trên cây. Hãy là người đầu tiên treo một quả bóng yêu thương cùng ITC – HPU2.'}));
-  list.forEach(function(it){
-    track.appendChild(h('button',{class:'note',type:'button',onclick:function(){openView(it)}},
-      h('span',{class:'tag'},h('span',{class:'dot',style:ballCss(it.color)}),'Quả bóng '+it.code),
-      h('q',{text:it.message}),
-      h('span',{class:'who',text:it.name||'Một người bạn ẩn danh'}),
-      h('time',{text:noteTime(it.createdAt)})));
+var PAGE=12,noteView={q:'',pinned:false,grid:false,limit:PAGE};
+function togglePin(it){guard(function(){return mergeEdit(it.key,{pinned:!it.pinned})})}
+function plain(v){return String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+var openNotes=new Set();
+function noteCard(it){
+  var c=COLORS[it.color]||COLORS.red,open=openNotes.has(it.key);
+  var more=h('button',{class:'more-text none',type:'button','aria-expanded':String(open),text:open?'Thu gọn':'Xem thêm'});
+  var card=h('article',{class:'note'+(it.pinned?' pinned':'')+(open?' open':''),onclick:function(e){if(!e.target.closest('.more-text,.pin-btn')) openView(it)}},
+    it.pinned?h('span',{class:'pin-badge',text:'📌 Được ghim'}):null,
+    h('button',{class:'note-open',type:'button'},
+      h('span',{class:'tag'},h('span',{class:'dot',style:ballCss(it.color)}),'Bóng '+c.label.toLowerCase()+' '+it.code),
+      h('q',{text:it.message})),
+    more,
+    h('div',{class:'note-foot'},h('span',{class:'who',text:it.name||'Ẩn danh'}),h('time',{text:noteTime(it.createdAt)})),
+    S.isAdmin?h('button',{class:'btn btn-ghost btn-sm pin-btn',type:'button',text:it.pinned?'Bỏ ghim':'📌 Ghim',onclick:function(){togglePin(it)}}):null);
+  more.addEventListener('click',function(){
+    var on=!card.classList.contains('open');
+    card.classList.toggle('open',on);
+    if(on) openNotes.add(it.key); else openNotes.delete(it.key);
+    more.textContent=on?'Thu gọn':'Xem thêm';more.setAttribute('aria-expanded',String(on));
   });
+  return card;
+}
+/* chỉ hiện "Xem thêm" khi nội dung dài hơn 4 dòng */
+function fitNotes(){
+  $$('#loi-nhan .note').forEach(function(card){
+    if(card.classList.contains('open')){$('.more-text',card).classList.remove('none');return}
+    var q=$('q',card);
+    $('.more-text',card).classList.toggle('none',q.scrollHeight<=q.clientHeight+2);
+  });
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){fitNotes()});
+function renderNotes(){
+  var all=S.visible.filter(function(it){return it.message&&!it.hidden}).reverse();
+  var sig=JSON.stringify([noteView,S.isAdmin,all.map(function(it){return [it.key,it.code,it.message,it.name,it.color,it.createdAt,it.amount,it.confirmed,it.pinned]})]);
+  if(sig===sigNotes) return;sigNotes=sig;
+  var q=plain(noteView.q.trim());
+  var list=all.filter(function(it){
+    return (!noteView.pinned||it.pinned)&&(!q||plain(it.message+' '+(it.name||'Ẩn danh')+' '+it.code).indexOf(q)>=0);
+  });
+  var pins=(q||noteView.pinned)?[]:all.filter(function(it){return it.pinned});
+  $('#pinBox').hidden=!pins.length;
+  $('#pinGrid').replaceChildren.apply($('#pinGrid'),pins.map(noteCard));
+
+  var track=$('#noteTrack'),first=noteIdx>0?noteKeys[noteIdx]:null;
+  var shownList=noteView.grid?list.slice(0,noteView.limit):list;
+  noteKeys=shownList.map(function(it){return it.key});
+  track.replaceChildren.apply(track,shownList.map(noteCard));
+  if(!list.length) track.appendChild(h('div',{class:'empty-note',text:!all.length?'Chưa có lời nhắn nào trên cây. Hãy là người đầu tiên treo một quả bóng yêu thương cùng ITC – HPU2.':(noteView.pinned&&!q?'Chưa có lời nhắn nào được ghim.':'Không tìm thấy lời nhắn phù hợp.')}));
+  $('#noteRow').classList.toggle('grid',noteView.grid);
+  $('.arrows').hidden=noteView.grid;
+  var left=list.length-shownList.length;
+  $('#moreBtn').hidden=!left;$('#moreBtn').textContent='Xem thêm ('+left+' lời nhắn)';
   var keep=first?noteKeys.indexOf(first):0;
   goNote(keep<0?noteIdx:keep);
 }
@@ -1516,10 +1587,20 @@ $('#nextN').addEventListener('click',function(){goNote(noteIdx+1)});
 rowEl.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();goNote(noteIdx+1)}else if(e.key==='ArrowLeft'){e.preventDefault();goNote(noteIdx-1)}});
 /* vuốt trên điện thoại: mỗi lần đúng 1 lời nhắn */
 rowEl.addEventListener('pointerdown',function(e){swipeX=e.clientX;swiped=false});
-rowEl.addEventListener('pointerup',function(e){if(swipeX===null)return;var dx=e.clientX-swipeX;swipeX=null;if(Math.abs(dx)>40){swiped=true;goNote(noteIdx+(dx<0?1:-1))}});
+rowEl.addEventListener('pointerup',function(e){if(swipeX===null)return;var dx=e.clientX-swipeX;swipeX=null;if(!noteView.grid&&Math.abs(dx)>40){swiped=true;goNote(noteIdx+(dx<0?1:-1))}});
 rowEl.addEventListener('pointercancel',function(){swipeX=null});
 rowEl.addEventListener('click',function(e){if(swiped){e.stopPropagation();e.preventDefault();swiped=false}},true);
 window.addEventListener('resize',function(){goNote(noteIdx)});
+function setNoteView(patch){Object.assign(noteView,patch);noteIdx=0;noteKeys=[];renderNotes()}
+$('#noteSearch').addEventListener('input',function(){setNoteView({q:this.value,limit:PAGE})});
+function setFilter(v){$('#fAll').setAttribute('aria-pressed',String(!v));$('#fPin').setAttribute('aria-pressed',String(v));setNoteView({pinned:v,limit:PAGE})}
+$('#fAll').addEventListener('click',function(){setFilter(false)});
+$('#fPin').addEventListener('click',function(){setFilter(true)});
+$('#viewBtn').addEventListener('click',function(){
+  var g=!noteView.grid;this.setAttribute('aria-pressed',String(g));this.textContent=g?'Xem dạng trượt':'Xem dạng danh sách';
+  setNoteView({grid:g,limit:PAGE});
+});
+$('#moreBtn').addEventListener('click',function(){noteView.limit+=PAGE;renderNotes()});
 refresh();
 connect();
 })();
