@@ -139,9 +139,13 @@ button{cursor:pointer}
 /* notes */
 .notes{padding-block:40px 56px}
 .notes-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.arrows{display:flex;gap:8px}
-.arrows[hidden]{display:none}
-.arrows button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(247,244,238,.06)}
+.slider{display:flex;align-items:center;gap:10px}
+.slider .row{flex:1;min-width:0}
+.side-arrow{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(247,244,238,.06);font-size:22px;line-height:1}
+.side-arrow:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.side-arrow:disabled{opacity:.3;cursor:default}
+.side-arrow[hidden]{display:none}
+@media (max-width:599px){.slider{gap:6px}.side-arrow{width:34px;height:34px}}
 .row{--n:1;--i:0;overflow:hidden;padding-block:6px 14px;touch-action:pan-y}
 @media (min-width:600px){.row{--n:2}}
 @media (min-width:900px){.row{--n:4}}
@@ -158,17 +162,12 @@ button{cursor:pointer}
 .more-text{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--gold);font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .more-text.none{visibility:hidden}
 .note-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;min-width:0}
-.track,.pin-grid{align-items:flex-start}
+.track{align-items:flex-start}
 .note .who{display:block;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note time{display:block;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.arrows button:disabled{opacity:.3;cursor:default}
 .note.pinned{border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(240,189,79,.2),rgba(11,33,25,.85));box-shadow:inset 0 0 24px rgba(240,189,79,.14)}
 .pin-badge{align-self:flex-start;font-size:12px;font-weight:700;color:var(--ink);background:linear-gradient(180deg,#f8d578,#e2a93a);border-radius:999px;padding:2px 10px}
 .pin-btn{align-self:flex-start}
-.pins{margin:0 0 22px}
-.pins[hidden]{display:none}
-.pins h3,.all-title{font-size:15px;margin:0 0 10px;color:var(--gold);letter-spacing:.06em}
-.pin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
 .note-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .note-tools input{flex:1 1 220px;width:auto}
 .note-tools .chip[aria-pressed=true]{background:rgba(240,189,79,.2)}
@@ -370,16 +369,18 @@ tr.gone td{opacity:.45}
     <div class="wrap">
       <div class="notes-head">
         <h2>Danh sách lời nhắn</h2>
-        <div class="arrows"><button type="button" id="prevN" aria-label="Lời nhắn trước">‹</button><button type="button" id="nextN" aria-label="Lời nhắn sau">›</button></div>
       </div>
-      <div class="pins" id="pinBox" hidden><h3>📌 Lời nhắn được ghim</h3><div class="pin-grid" id="pinGrid"></div></div>
       <div class="note-tools">
         <input type="text" id="noteSearch" placeholder="Tìm theo lời nhắn, tên người gửi hoặc mã bóng" aria-label="Tìm lời nhắn">
         <button type="button" class="chip" id="fAll" aria-pressed="true">Tất cả</button>
         <button type="button" class="chip" id="fPin" aria-pressed="false">Đã ghim</button>
         <button type="button" class="chip" id="viewBtn" aria-pressed="false">Xem dạng danh sách</button>
       </div>
+      <div class="slider">
+      <button type="button" class="side-arrow" id="prevN" aria-label="Lời nhắn trước">‹</button>
       <div class="row" id="noteRow" tabindex="0" aria-label="Danh sách lời nhắn"><div class="track" id="noteTrack"></div></div>
+      <button type="button" class="side-arrow" id="nextN" aria-label="Lời nhắn sau">›</button>
+      </div>
       <div class="more-wrap"><button type="button" class="btn btn-ghost" id="moreBtn" hidden>Xem thêm</button></div>
     </div>
   </section>
@@ -1462,9 +1463,7 @@ function renderNotes(){
   var list=all.filter(function(it){
     return (!noteView.pinned||it.pinned)&&(!q||plain(it.message+' '+(it.name||'Ẩn danh')+' '+it.code).indexOf(q)>=0);
   });
-  var pins=(q||noteView.pinned)?[]:all.filter(function(it){return it.pinned});
-  $('#pinBox').hidden=!pins.length;
-  $('#pinGrid').replaceChildren.apply($('#pinGrid'),pins.map(noteCard));
+  list.sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)}); /* tin được ghim đứng đầu, còn lại mới nhất trước */
 
   var track=$('#noteTrack'),first=noteIdx>0?noteKeys[noteIdx]:null;
   var shownList=noteView.grid?list.slice(0,noteView.limit):list;
@@ -1472,7 +1471,7 @@ function renderNotes(){
   track.replaceChildren.apply(track,shownList.map(noteCard));
   if(!list.length) track.appendChild(h('div',{class:'empty-note',text:!all.length?'Chưa có lời nhắn nào trên cây. Hãy là người đầu tiên treo một quả bóng yêu thương cùng ITC – HPU2.':(noteView.pinned&&!q?'Chưa có lời nhắn nào được ghim.':'Không tìm thấy lời nhắn phù hợp.')}));
   $('#noteRow').classList.toggle('grid',noteView.grid);
-  $('.arrows').hidden=noteView.grid;
+  $('#prevN').hidden=$('#nextN').hidden=noteView.grid;
   var left=list.length-shownList.length;
   $('#moreBtn').hidden=!left;$('#moreBtn').textContent='Xem thêm ('+left+' lời nhắn)';
   var keep=first?noteKeys.indexOf(first):0;
