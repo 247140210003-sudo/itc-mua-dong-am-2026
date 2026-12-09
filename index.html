@@ -131,15 +131,20 @@ button{cursor:pointer}
 .wishfly{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:layout paint}
 .wishfly[hidden]{display:none}
 .wf{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity;animation:wf-rise var(--dur) linear forwards}
-.wf-in{width:max-content;max-width:clamp(200px,60vw,260px);font-family:var(--font-display);font-style:italic;font-size:15px;line-height:1.45;color:#fbefd0;text-align:center;white-space:pre-line;overflow-wrap:anywhere;text-shadow:0 1px 6px rgba(0,0,0,.7)}
-.wf-n{color:var(--gold);white-space:normal}
-@media (min-width:900px){.wf-in{max-width:clamp(260px,26vw,380px);font-size:17px}}
+.wf-in{width:max-content;max-width:min(1400px,calc(100vw - 32px));font-family:var(--font-display);font-style:italic;font-size:15px;line-height:1.5;color:#fbefd0;text-align:left;overflow-wrap:anywhere;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.wf-n{color:var(--gold);font-weight:700;margin-right:.45em}
+@media (min-width:900px){.wf-in{font-size:17px}}
 @keyframes wf-rise{
   0%{opacity:0;transform:translate3d(var(--x0),var(--y0),0)}
   18%{opacity:.86}
   72%{opacity:.8}
   100%{opacity:0;transform:translate3d(var(--x1),var(--y1),0)}
 }
+
+/* nhạc nền */
+.music{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:45;width:44px;height:44px;border-radius:50%;border:1px solid rgba(240,189,79,.5);background:rgba(7,22,17,.72);backdrop-filter:blur(8px);font-size:20px;line-height:1;display:grid;place-items:center}
+.music:hover{border-color:var(--gold)}
+.music.wait{animation:star-glow 2s ease-in-out infinite}
 
 /* stats */
 .stats{margin-top:-8px;padding-block:8px 36px;position:relative;z-index:2}
@@ -472,6 +477,7 @@ tr.gone td{opacity:.45}
   </div>
 </footer>
 
+<button type="button" class="music" id="musicBtn" aria-pressed="false" aria-label="Bật nhạc nền Giáng sinh" title="Nhạc nền Giáng sinh">🔇</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1639,10 +1645,11 @@ var Fly=(function(){
     if(now<ready[slot]){ if(two) turn++; return; }
     if(layer.childElementCount>=(desk?6:two?4:3)) return;
     var e=nextEntry(); if(!e) return;
-    var inner=h('div',{class:'wf-in'},e.text,' ',h('span',{class:'wf-n',text:'— '+e.name}));
+    var inner=h('div',{class:'wf-in'},h('span',{class:'wf-n',text:e.name+' —'}),e.text);
     var el=h('div',{class:'wf'},inner);
     layer.appendChild(el);
     var cw=inner.offsetWidth,ch=inner.offsetHeight,max=Math.max(6,W-cw-6);
+    if(two&&cw>W*.42&&now<Math.max(ready[0],ready[1])){el.remove();deck.unshift(e.key);return} /* câu dài chiếm cả hai làn: chờ làn kia trống */
     var off=rnd(6,Math.max(8,two?W*.3-cw*.4:max));
     var x0=Math.min(max,Math.max(6,lane?W-cw-off:off));
     var x1=Math.min(max,Math.max(6,x0+(lane?-1:1)*rnd(20,two?130:40))); /* trôi nhẹ vào phía sau cây */
@@ -1652,6 +1659,7 @@ var Fly=(function(){
     el.style.cssText='--x0:'+Math.round(x0)+'px;--x1:'+Math.round(x1)+'px;--y0:'+H+'px;--y1:'+Math.round(y1)+'px;--dur:'+dur.toFixed(1)+'s';
     el.addEventListener('animationend',function(){el.remove()});
     ready[slot]=now+(ch+40)/speed*1000;
+    if(two&&cw>W*.42) ready[1-slot]=ready[slot];
     turn++;
   }
   if(window.IntersectionObserver) new IntersectionObserver(function(en){inView=en[0].isIntersecting}).observe(layer.parentNode);
@@ -1660,7 +1668,7 @@ var Fly=(function(){
       var next=new Map(),fresh=[];
       list.forEach(function(it){
         if(!it.message||it.hidden) return;
-        next.set(it.key,{text:it.message.replace(/\n{2,}/g,'\n'),name:it.name||'Ẩn danh'});
+        next.set(it.key,{key:it.key,text:it.message.replace(/\s+/g,' ').trim(),name:it.name||'Ẩn danh'});
         if(known&&!known.has(it.key)) fresh.push(it.key);
       });
       pool=next;
@@ -1671,6 +1679,74 @@ var Fly=(function(){
       if(!timer) timer=setTimeout(tick,600);
     }
   };
+})();
+
+/* ---------- nhạc nền Giáng sinh (tự tổng hợp bằng Web Audio, không cần file) ---------- */
+var Music=(function(){
+  /* Nhạc vui, ấm, nhẹ như hộp nhạc: Jingle Bells (1857) và We Wish You a Merry Christmas (dân ca Anh), đều thuộc phạm vi công cộng. [midi, số nhịp] */
+  var T1=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+    [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4],[0,2]];
+  var T2=[[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,3],[0,2]];
+  var songs=[{n:T1,b:.42,tr:12},{n:T2,b:.5,tr:0}],ctx=null,gain=null,on=false,timer=0,si=0,ni=0,at=0,btn=$('#musicBtn');
+  function reverb(){ /* vang nhẹ tạo bằng nhiễu tắt dần */
+    var len=ctx.sampleRate*3,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(var c=0;c<2;c++){var a=buf.getChannelData(c);for(var k=0;k<len;k++)a[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.6)}
+    var cv=ctx.createConvolver();cv.buffer=buf;return cv;
+  }
+  function note(m,t,d){ /* nốt kiểu glockenspiel: vào nhanh, tắt dần ngắn */
+    var f=440*Math.pow(2,(m-69)/12),L=Math.max(.5,d);
+    [[f,.45,'triangle'],[f*2,.12,'sine'],[f*3,.04,'sine']].forEach(function(p){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=p[2];o.frequency.value=p[0];
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p[1],t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+L+.7);
+      o.connect(g);g.connect(gain);o.start(t);o.stop(t+L+.8);
+    });
+  }
+  function pump(){ /* xếp lịch trước ~1,2 giây */
+    var s=songs[si];
+    while(at<ctx.currentTime+1.2){
+      var n=s.n[ni],d=n[1]*s.b;
+      if(n[0]) note(n[0]+s.tr,Math.max(at,ctx.currentTime),d);
+      at+=d;ni++;
+      if(ni>=s.n.length){ni=0;si=(si+1)%songs.length;s=songs[si];at+=.6}
+    }
+  }
+  function ui(){
+    btn.textContent=on?'🎵':'🔇';btn.setAttribute('aria-pressed',String(on));
+    btn.setAttribute('aria-label',on?'Tắt nhạc nền':'Bật nhạc nền Giáng sinh');
+    btn.classList.toggle('wait',!on&&!pref());
+  }
+  function pref(){try{return localStorage.getItem('itcMusic')==='off'}catch(e){return false}}
+  function save(v){try{localStorage.setItem('itcMusic',v?'on':'off')}catch(e){}}
+  function play(){
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC) return;
+    if(!ctx){ctx=new AC();gain=ctx.createGain();gain.gain.value=0;
+      var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;gain.connect(lp);
+      var dry=ctx.createGain(),wet=ctx.createGain();dry.gain.value=.7;wet.gain.value=.32;
+      lp.connect(dry);dry.connect(ctx.destination);var rv=reverb();lp.connect(rv);rv.connect(wet);wet.connect(ctx.destination);at=0}
+    ctx.resume().then(function(){
+      if(on) return; on=true;
+      gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(.15,ctx.currentTime,1);
+      if(at<ctx.currentTime) at=ctx.currentTime+.2;
+      pump();timer=setInterval(pump,300);ui();
+    }).catch(function(){});
+  }
+  function stop(){
+    if(!on) return; on=false;clearInterval(timer);
+    gain.gain.setTargetAtTime(0,ctx.currentTime,.15);
+    setTimeout(function(){if(!on&&ctx) ctx.suspend()},700);ui();
+  }
+  btn.addEventListener('click',function(){if(on){save(false);stop()}else{save(true);play()}});
+  document.addEventListener('visibilitychange',function(){ if(!ctx||!on) return; if(document.hidden) ctx.suspend(); else ctx.resume() });
+  /* trình duyệt chặn tự phát: bắt đầu ngay ở lần chạm/bấm phím đầu tiên của người xem */
+  function first(){
+    ['pointerdown','keydown','touchend'].forEach(function(e){document.removeEventListener(e,first,true)});
+    if(!pref()&&!on) play();
+  }
+  ['pointerdown','keydown','touchend'].forEach(function(e){document.addEventListener(e,first,true)});
+  if(!pref()) play();
+  ui();
+  return {};
 })();
 
 /* ---------- data & Firebase ---------- */
