@@ -45,6 +45,7 @@ button{cursor:pointer}
   border:1.5px solid rgba(240,189,79,.65);box-shadow:0 2px 10px rgba(0,0,0,.35);
   display:grid;place-items:center;overflow:hidden;position:relative;flex:none;
 }
+.logo-slot img[hidden],.logo-slot .logo-fallback[hidden]{display:none}
 .logo-slot img{width:100%;height:100%;object-fit:contain;display:block;padding:2px}
 .logo-slot .logo-fallback{font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#9e1c24;line-height:1;text-align:center}
 .brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.15}
@@ -816,18 +817,23 @@ var Tree=(function(){
     var down=false,moved=0,lx=0,ly=0;
     canvas.addEventListener('pointerdown',function(e){down=true;dragging=true;moved=0;lx=e.clientX;ly=e.clientY;yawVel=0;yawTarget=null;try{canvas.setPointerCapture(e.pointerId)}catch(x){}});
     canvas.addEventListener('pointermove',function(e){
-      idleAt=performance.now();
-      if(down){var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.008;yawVel=dx*.008;pitch=clamp(pitch+dy*.003,-.12,.4);}
+      if(down){idleAt=performance.now();var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.008;yawVel=dx*.008;pitch=clamp(pitch+dy*.003,-.12,.4);}
       else if(e.pointerType==='mouse'){hover=pick(e.clientX,e.clientY,false);canvas.style.cursor=hover>=0?'pointer':'grab'}
     });
     function up(e){if(!down)return;down=false;dragging=false;if(moved<8&&e.type==='pointerup'){var i=pick(e.clientX,e.clientY,e.pointerType!=='mouse');if(i>=0) onPick(items[i])}}
     canvas.addEventListener('pointerup',up);
     canvas.addEventListener('pointercancel',function(){down=false;dragging=false});
+    function release(){down=false;dragging=false;idleAt=performance.now()}
+    canvas.addEventListener('lostpointercapture',release);window.addEventListener('pointerup',release);window.addEventListener('blur',release);
     canvas.addEventListener('pointerleave',function(){hover=-1});
   }
+  var frameErr=0;
   function frame(now){
     if(!running) return;
     requestAnimationFrame(frame);
+    try{stepFrame(now)}catch(err){if(!frameErr++)console.error(err)}
+  }
+  function stepFrame(now){
     var dt=Math.min(.05,(now-last)/1000);last=now;
     if(!visible||document.hidden) return;
     group.rotation.y=yaw;
@@ -1572,7 +1578,7 @@ function openThanks(){
   paint();
   var close=h('button',{class:'btn btn-gold submit',type:'button',text:'Đóng'});
   var o=openOverlay([h('div',{class:'thanks-star','aria-hidden':'true',text:'★'}),body,close]);
-  o.scrim.classList.add('thanks-scrim');o.sheet.classList.add('thanks');o.sheet.setAttribute('aria-label','Lời tri ân');
+  Tree.setPaused(false);o.scrim.classList.add('thanks-scrim');o.sheet.classList.add('thanks');o.sheet.setAttribute('aria-label','Lời tri ân');
   close.addEventListener('click',o.close);
   var r=$('#starBtn').getBoundingClientRect();
   var stop=topDonor()&&!reduce?fireworks(o.scrim,r.left+r.width/2,r.top+r.height/2):null;
@@ -1613,9 +1619,11 @@ function fireworks(parent,sx,sy){
 }
 $('#starBtn').addEventListener('click',openThanks);
 var starLast='',glEl=$('#gl');
+window.addEventListener('resize',function(){starLast=''});
 Tree.onStar(function(sx,sy,r){
-  var size=Math.round(Math.max(44,r*2)),x=Math.round(glEl.offsetLeft+sx-size/2),y=Math.round(glEl.offsetTop+sy-size/2),k=x+'|'+y+'|'+size;
-  if(k===starLast) return; starLast=k;
+  var q=Math.round(sx)+'|'+Math.round(sy)+'|'+Math.round(r);
+  if(q===starLast) return; starLast=q;
+  var size=Math.round(Math.max(44,r*2)),x=Math.round(glEl.offsetLeft+sx-size/2),y=Math.round(glEl.offsetTop+sy-size/2);
   var b=$('#starBtn');
   b.style.width=b.style.height=size+'px';
   b.style.transform='translate3d('+x+'px,'+y+'px,0)';
@@ -1744,7 +1752,7 @@ var Music=(function(){
     if(!pref()&&!on) play();
   }
   ['pointerdown','keydown','touchend'].forEach(function(e){document.addEventListener(e,first,true)});
-  if(!pref()) play();
+  if(!pref()&&navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy('audiocontext')==='allowed') play();
   ui();
   return {};
 })();
